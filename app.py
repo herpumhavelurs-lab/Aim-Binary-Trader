@@ -1,4 +1,5 @@
 import streamlit as st
+from deriv_oauth import render_deriv_connection
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -15,7 +16,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("📈 AIM Binary Trader")
-st.caption("V2 interface preview • Paper trading only • Not financial advice")
+st.caption("V3 integration foundation • Paper trading remains separate • Not financial advice")
+
+# OAuth callback is handled before rendering the main interface.
+render_deriv_connection()
 
 with st.sidebar:
     st.header("Navigation")
@@ -24,7 +28,7 @@ with st.sidebar:
     st.subheader("Market setup")
     market = st.selectbox("Market / Instrument", ["Volatility 10 Index (demo)", "Volatility 25 Index (demo)", "Volatility 50 Index (demo)", "Volatility 75 Index (demo)", "Volatility 100 Index (demo)", "EUR/USD (demo)", "GBP/USD (demo)", "BTC/USD (demo)"])
     timeframe = st.selectbox("Timeframe", ["1 minute", "5 minutes", "15 minutes", "30 minutes", "1 hour", "4 hours"])
-    st.info("Prices are simulated unless you upload your own candle CSV. No live broker connection is active.")
+    st.info("Market prices remain simulated until the live market-data feed is implemented and verified. Deriv account authorization is a separate step.")
 
 seed = abs(hash((market, timeframe))) % (2**32)
 rng = np.random.default_rng(seed)
@@ -106,7 +110,7 @@ def chart():
 
 if page == "Dashboard":
     st.subheader("Market overview")
-    st.warning("DEMO DATA: this screen is not connected to a live market feed or broker.")
+    st.warning("MARKET DATA: this dashboard still uses generated sample candles. Deriv OAuth connection does not by itself make prices live.")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Selected market", market.replace(" (demo)", ""))
     c2.metric("Latest demo price", f"{latest['close']:.4f}")
@@ -136,7 +140,7 @@ elif page == "Indicators":
 
 elif page == "Paper Trading":
     st.subheader("Paper trading simulator")
-    st.info("Practice only. No real orders are sent and no broker account is connected.")
+    st.info("Paper trading only. No real orders are sent. Deriv authorization, when connected, does not automatically enable order execution.")
     if "paper_balance" not in st.session_state:
         st.session_state.paper_balance = 1000.0
         st.session_state.journal = []
@@ -167,6 +171,6 @@ elif page == "Data & Settings":
     st.write(f"**Market:** {market}")
     st.write(f"**Selected timeframe:** {timeframe}")
     st.write("**Data source:** simulated sample candles by default; uploaded CSV if supplied.")
-    st.write("**Broker connection:** none.")
+    st.markdown("**Deriv authorization:** see the Deriv connection panel above.  \n**Live market data:** not yet enabled.  \n**Broker order execution:** disabled in this V3 foundation.")
     st.write("**Automatic execution:** disabled.")
     st.write("Never enter broker passwords, API tokens, or payment details into this app.")
